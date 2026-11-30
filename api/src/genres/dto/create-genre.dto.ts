@@ -1,0 +1,2 @@
+import { IsString, MinLength } from 'class-validator';
+export class CreateGenreDto { @IsString() @MinLength(1) name!: string; }

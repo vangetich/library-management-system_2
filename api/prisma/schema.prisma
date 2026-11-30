@@ -1,0 +1,64 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  PATRON
+  LIBRARIAN
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  username  String?
+  name      String?
+  role      Role     @default(PATRON)
+  books     Book[]
+  reviews   Review[]
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+}
+
+model Genre {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+  books Book[]
+}
+
+model Book {
+  id          Int      @id @default(autoincrement())
+  title       String
+  author      String
+  isbn        String   @unique
+  totalCopies Int      @default(1)
+  genreId     Int
+  genre       Genre    @relation(fields: [genreId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  userId      Int?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  reviews     Review[]
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([genreId], map: "Book_genreId_idx_8fce6a7b")
+  @@index([userId], map: "Book_userId_idx_a489d58a")
+}
+
+model Review {
+  id        Int      @id @default(autoincrement())
+  bookId    Int
+  userId    Int
+  rating    Int
+  comment   String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  book      Book     @relation(fields: [bookId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  user      User     @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([bookId, userId])
+  @@index([bookId], map: "Review_bookId_idx_3eec38a3")
+  @@index([userId], map: "Review_userId_idx_a489d58a")
+}
